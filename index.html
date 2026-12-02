@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>선생님의 아침 루틴 & 66일 챌린지</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard & Inter -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for crisp, consistent UI iconography -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti for celebration effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', 'Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pop': 'pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(6px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.92)' },
+                            '50%': { transform: 'scale(1.06)' },
+                            '100%': { transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        /* 커스텀 스크롤바 숨김 및 정돈 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#F4F5F3] dark:bg-[#0B0F17] text-slate-800 dark:text-slate-100 min-h-screen flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 transition-colors duration-300 selection:bg-emerald-500 selection:text-white antialiased">
+
+    <!-- 메인 컨테이너 (모바일 최적화 및 깊이감 있는 보더/섀도우) -->
+    <main class="w-full max-w-[430px] bg-white dark:bg-[#131926] rounded-[2rem] shadow-[0_20px_50px_-12px_rgba(15,23,42,0.08)] dark:shadow-none border border-stone-200/80 dark:border-slate-800/90 overflow-hidden transition-all my-auto">
+        
+        <!-- 상단 배너 & 헤더 (교실 칠판의 차분한 딥 그린과 아침 햇살 포인트) -->
+        <header class="relative bg-gradient-to-br from-[#0F5132] via-[#136540] to-[#0D442B] dark:from-[#0A3622] dark:via-[#0E472D] dark:to-[#08291A] text-white p-6 pb-6 overflow-hidden">
+            <!-- 은은한 배경 빛 번짐 장식 -->
+            <div class="absolute -top-12 -right-12 w-40 h-40 bg-emerald-300/15 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-amber-300/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="relative flex items-start justify-between mb-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-white/12 backdrop-blur-md border border-white/15 px-2.5 py-1 rounded-full mb-2 text-emerald-50 tracking-wide">
+                        <i data-lucide="sunrise" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>선생님의 모닝 리추얼</span>
+                    </div>
+                    <p id="current-date" class="text-xs font-medium text-emerald-100/85 tracking-tight">
+                        날짜 로딩 중...
+                    </p>
+                    <h1 class="text-[22px] font-bold tracking-tight mt-0.5 leading-snug text-white">
+                        오늘도 좋은 아침이에요!
+                    </h1>
+                </div>
+                
+                <!-- 연속 달성 스트릭 -->
+                <div class="flex flex-col items-end">
+                    <div class="flex items-center gap-1.5 bg-black/20 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-2xl shadow-inner" title="연속 100% 달성 일수">
+                        <i data-lucide="flame" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+                        <span id="streak-count" class="text-xs sm:text-sm font-bold text-white tabular-nums">0일째</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 이번 주 달성률 미니 대시보드 -->
+            <div class="relative mt-4 pt-4 border-t border-white/12 flex items-center justify-between gap-3.5">
+                <div class="flex-1">
+                    <div class="flex justify-between items-center text-xs mb-1.5">
+                        <span class="text-emerald-100/90 font-medium">이번 주 달성률</span>
+                        <span id="weekly-rate-text" class="font-bold text-white tabular-nums">0% (0/21)</span>
+                    </div>
+                    <div class="w-full bg-black/25 h-2 rounded-full overflow-hidden p-0.5">
+                        <div id="weekly-rate-bar" class="bg-gradient-to-r from-amber-300 to-yellow-200 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <!-- 요일별 미니 도트 -->
+                <div id="weekly-dots" class="flex items-center gap-1 pl-1" aria-label="요일별 달성 현황">
+                    <!-- JS로 렌더링 -->
+                </div>
+            </div>
+        </header>
+
+        <!-- 세그먼트 컨트롤 스타일 탭 내비게이션 (엄지 터치 최적화) -->
+        <div class="px-5 pt-4 bg-white dark:bg-[#131926]">
+            <nav class="grid grid-cols-3 p-1 bg-stone-100/90 dark:bg-slate-800/80 rounded-2xl border border-stone-200/50 dark:border-slate-700/50" role="tablist">
+                <button type="button" data-tab="today" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-bold rounded-xl bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm transition-all">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    <span>오늘 루틴</span>
+                </button>
+                <button type="button" data-tab="calendar" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-semibold rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all">
+                    <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                    <span>66일 달력</span>
+                </button>
+                <button type="button" data-tab="sunday" class="tab-btn relative flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-semibold rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all">
+                    <i data-lucide="coffee" class="w-3.5 h-3.5"></i>
+                    <span>일요 회고</span>
+                    <span id="sunday-badge" class="hidden absolute top-2 right-2.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-800"></span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- 탭 1: 오늘의 3가지 루틴 -->
+        <div id="panel-today" class="tab-panel p-5 pt-4 animate-fade-in">
+            <!-- 일요일 안내 배너 (일요일에만 자동 노출) -->
+            <div id="sunday-alert-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-300 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-amber-950 dark:text-amber-200">한 주를 마무리하는 일요일이에요</p>
+                        <p class="text-[11px] text-amber-700 dark:text-amber-400 mt-0.5">잠시 숨을 고르고 주간 회고를 남겨보세요.</p>
+                    </div>
+                </div>
+                <button type="button" id="go-sunday-btn" class="text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-xl flex-shrink-0 shadow-sm transition-colors">
+                    기록하기
+                </button>
+            </div>
+
+            <!-- 오늘 진행률 카드 -->
+            <section class="mb-4 bg-stone-50/90 dark:bg-slate-800/40 px-4 py-3.5 rounded-2xl border border-stone-200/60 dark:border-slate-800">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="progress-message" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        출근 전, 나를 위한 3가지 약속
+                    </span>
+                    <span id="progress-text" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
+                        0 / 3
+                    </span>
+                </div>
+                <div class="w-full bg-stone-200/80 dark:bg-slate-700/70 h-2 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </section>
+
+            <!-- 루틴 리스트 (운동, 수업 연구, 친구와 약속) -->
+            <section id="routine-list" class="space-y-3 mb-5" aria-label="매일 루틴 목록">
+                <!-- JS 렌더링 -->
+            </section>
+
+            <!-- 하단 컨트롤 버튼 -->
+            <footer class="flex items-center justify-between pt-3 border-t border-stone-100 dark:border-slate-800/80 text-xs">
+                <button id="edit-mode-btn" type="button" class="flex items-center gap-1.5 text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 font-semibold py-2 px-3 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
+                    <span id="edit-btn-text">루틴 문구 수정</span>
+                </button>
+
+                <button id="reset-today-btn" type="button" class="flex items-center gap-1.5 text-slate-400 hover:text-rose-500 dark:text-slate-500 dark:hover:text-rose-400 font-medium py-2 px-3 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>오늘 초기화</span>
+                </button>
+            </footer>
+        </div>
+
+        <!-- 탭 2: 66일 습관 형성 달력 (7열 주간 그리드로 터치 영역 및 가독성 극대화) -->
+        <div id="panel-calendar" class="tab-panel hidden p-5 pt-4 animate-fade-in">
+            <div class="flex items-center justify-between mb-3.5">
+                <div>
+                    <h2 class="text-[15px] font-bold text-slate-900 dark:text-white">66일 습관 형성 달력</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">습관이 몸에 배는 66일의 여정 (7일 단위)</p>
+                </div>
+                <div class="text-right">
+                    <span id="challenge-day-badge" class="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800 text-xs font-bold px-2.5 py-1 rounded-xl tabular-nums">
+                        1일차 / 66일
+                    </span>
+                </div>
+            </div>
+
+            <!-- 범례 -->
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 bg-stone-50 dark:bg-slate-800/50 px-3.5 py-2 rounded-xl border border-stone-200/50 dark:border-slate-700/50 mb-4">
+                <span class="font-medium">달성 농도</span>
+                <div class="flex items-center gap-2.5">
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-[3px] bg-stone-200 dark:bg-slate-700 inline-block"></i>0</span>
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-[3px] bg-emerald-200 dark:bg-emerald-900 inline-block"></i>1</span>
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-[3px] bg-emerald-400 dark:bg-emerald-700 inline-block"></i>2</span>
+                    <span class="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400"><i class="w-2.5 h-2.5 rounded-[3px] bg-emerald-600 dark:bg-emerald-500 inline-block"></i>3 완료</span>
+                </div>
+            </div>
+
+            <!-- 66일 그리드 (7열 x 10행 = 66칸 + 마지막 주 요약 뱃지) -->
+            <div id="grid-66" class="grid grid-cols-7 gap-2 mb-4" aria-label="66일 챌린지 달력">
+                <!-- JS 렌더링 -->
+            </div>
+
+            <!-- 선택한 날짜 상세 정보 & 챌린지 리셋 -->
+            <div class="flex items-center justify-between pt-3.5 border-t border-stone-100 dark:border-slate-800/80 text-xs">
+                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                    <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0"></i>
+                    <span id="calendar-selected-info">날짜 칸을 터치해 기록을 확인하세요.</span>
+                </div>
+                <button type="button" id="reset-66-btn" class="text-slate-400 hover:text-rose-500 font-medium transition-colors flex-shrink-0 ml-2">
+                    새로 시작
+                </button>
+            </div>
+        </div>
+
+        <!-- 탭 3: 일요일 주간 회고 -->
+        <div id="panel-sunday" class="tab-panel hidden p-5 pt-4 animate-fade-in">
+            <div class="mb-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-[15px] font-bold text-slate-900 dark:text-white">일요일, 한 주 돌아보기</h2>
+                    <span id="reflection-week-label" class="text-[11px] font-semibold bg-amber-100/90 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 px-2.5 py-0.5 rounded-full tabular-nums">
+                        이번 주 회고
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    바쁜 교실 속에서도 애쓴 나를 다독이는 시간입니다.
+                </p>
+            </div>
+
+            <!-- 회고 질문 폼 -->
+            <form id="reflection-form" class="space-y-3.5">
+                <div>
+                    <label for="q1-input" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                        <span class="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-[10px] flex items-center justify-center">1</span>
+                        <span>이번 주 교실이나 일상에서 가장 뿌듯했던 순간은?</span>
+                    </label>
+                    <textarea id="q1-input" rows="2" placeholder="예: 아이들과 함께한 수업 활동이 즐거웠고, 아침 운동을 4번 해냈다!" class="w-full rounded-2xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/80 dark:border-slate-700/80 p-3 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label for="q2-input" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                        <span class="w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-[10px] flex items-center justify-center">2</span>
+                        <span>운동 · 수업 연구 · 친구 약속 중 다음 주에 더 챙길 것은?</span>
+                    </label>
+                    <textarea id="q2-input" rows="2" placeholder="예: 금요일 저녁엔 친구와 맛있는 저녁 먹으며 수다 떨기" class="w-full rounded-2xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/80 dark:border-slate-700/80 p-3 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label for="q3-input" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                        <span class="w-4 h-4 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 text-[10px] flex items-center justify-center">3</span>
+                        <span>다음 주 월요일 아침의 나에게 한마디 응원!</span>
+                    </label>
+                    <input id="q3-input" type="text" placeholder="예: 너무 완벽하려 하지 말고 오늘 하루도 웃으면서 시작하자!" class="w-full rounded-2xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/80 dark:border-slate-700/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all" />
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-1.5 transition-all active:scale-[0.99]">
+                    <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+                    <span>이번 주 회고 저장하기</span>
+                </button>
+            </form>
+
+            <!-- 지난 회고 기록 리스트 (Empty State 포함) -->
+            <div class="mt-5 pt-4 border-t border-stone-100 dark:border-slate-800/80">
+                <h3 class="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 mb-2.5">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+                    <span>지난 일요일의 기록들</span>
+                </h3>
+                <div id="past-reflections-list" class="space-y-2.5 max-h-44 overflow-y-auto no-scrollbar">
+                    <!-- JS 렌더링 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 개인정보 안심 안내 푸터 -->
+        <div class="bg-stone-50/80 dark:bg-[#0E131D] px-5 py-3 border-t border-stone-100 dark:border-slate-800/80 flex items-center justify-center gap-1.5 text-center">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500 flex-shrink-0"></i>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                서버 전송 없이 선생님의 스마트폰 브라우저에만 안전하게 저장됩니다.
+            </p>
+        </div>
+    </main>
+
+    <!-- 커스텀 토스트 메시지 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/95 dark:bg-white/95 backdrop-blur-md text-white dark:text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold opacity-0 pointer-events-none transition-all duration-300 translate-y-4 z-50 flex items-center gap-2 whitespace-nowrap">
+        <span id="toast-icon" class="text-emerald-400 dark:text-emerald-600 flex items-center"></span>
+        <span id="toast-message">알림 메시지</span>
+    </div>
+
+    <!-- 커스텀 확인 모달 -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-stone-100 dark:border-slate-800 animate-fade-in">
+            <h3 id="modal-title" class="text-base font-bold text-slate-900 dark:text-white mb-1.5">확인</h3>
+            <p id="modal-desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-5">진행하시겠습니까?</p>
+            <div class="flex gap-2.5">
+                <button id="modal-cancel-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs sm:text-sm hover:bg-stone-200 dark:hover:bg-slate-700 transition-colors">
+                    취소
+                </button>
+                <button id="modal-confirm-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-500 text-white font-semibold text-xs sm:text-sm hover:bg-rose-600 transition-colors">
+                    확인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 초등교사 맞춤형 아침 루틴 & 66일 챌린지 앱 (UI/UX 고도화 버전)
+         * - 일관된 Lucide 벡터 아이콘 시스템 적용
+         * - 7열(주간 리듬) 66일 달력으로 모바일 터치 영역 최적화
+         * - 개인정보 수집 없이 기기 내 LocalStorage에만 저장
+         */
+        (function() {
+            const STORAGE_KEY = 'teacher_morning_routine_66_v1';
+
+            // 초등교사 맞춤형 기본 루틴 3가지 (아이콘 키와 호환성 유지)
+            const DEFAULT_ROUTINES = [
+                { id: 1, text: '아침 운동 & 스트레칭으로 몸 깨우기', icon: 'activity', emoji: '🏃‍♀️', completed: false },
+                { id: 2, text: '오늘의 수업 연구 & 배움 포인트 점검', icon: 'book-open', emoji: '📚', completed: false },
+                { id: 3, text: '소중한 친구에게 안부 묻기 & 약속 잡기', icon: 'heart-handshake', emoji: '☕', completed: false }
+            ];
+
+            // 디자인 시스템에 맞춘 세련된 라인 아이콘 목록
+            const ICON_OPTIONS = [
+                { name: 'activity', label: '운동' },
+                { name: 'book-open', label: '수업연구' },
+                { name: 'heart-handshake', label: '친구약속' },
+                { name: 'sun', label: '아침햇살' },
+                { name: 'pen-tool', label: '기록' },
+                { name: 'apple', label: '건강식단' },
+                { name: 'footprints', label: '산책' },
+                { name: 'message-circle-heart', label: '안부' },
+                { name: 'sprout', label: '성장' },
+                { name: 'music', label: '휴식' }
+            ];
+
+            // 기존 이모지 데이터를 벡터 아이콘으로 매핑
+            function resolveIconName(routine) {
+                if (routine.icon && ICON_OPTIONS.some(o => o.name === routine.icon)) {
+                    return routine.icon;
+                }
+                const emojiMap = {
+                    '🏃‍♀️': 'activity',
+                    '📚': 'book-open',
+                    '☕': 'heart-handshake',
+                    '🧘‍♀️': 'sun',
+                    '✏️': 'pen-tool',
+                    '🥗': 'apple',
+                    '🚶‍♀️': 'footprints',
+                    '💬': 'message-circle-heart',
+                    '🌿': 'sprout',
+                    '🎵': 'music'
+                };
+                return emojiMap[routine.emoji] || 'check-circle';
+            }
+
+            // 앱 상태
+            let state = {
+                lastActiveDate: getDateString(new Date()),
+                challengeStartDate: getDateString(new Date()),
+                streak: 0,
+                lastCompletedDate: null,
+                routines: JSON.parse(JSON.stringify(DEFAULT_ROUTINES)),
+                history: {},
+                reflections: {},
+                isEditing: false,
+                activeTab: 'today'
+            };
+
+            let pendingConfirmAction = null;
+
+            function refreshIcons() {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }
+
+            // 날짜 유틸리티 함수들
+            function getDateString(dateObj) {
+                const y = dateObj.getFullYear();
+                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const d = String(dateObj.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function parseDateString(dateStr) {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+
+            function getYesterdayString() {
+                const d = new Date();
+                d.setDate(d.getDate() - 1);
+                return getDateString(d);
+            }
+
+            function formatDisplayDate() {
+                const now = new Date();
+                return now.toLocaleDateString('ko-KR', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    weekday: 'long'
+                });
+            }
+
+            function getCurrentWeekDates() {
+                const now = new Date();
+                const day = now.getDay();
+                const diffToMonday = day === 0 ? -6 : 1 - day;
+                const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+                
+                const week = [];
+                const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(monday);
+                    d.setDate(monday.getDate() + i);
+                    week.push({
+                        dateStr: getDateString(d),
+                        label: dayNames[i],
+                        isToday: getDateString(d) === getDateString(now)
+                    });
+                }
+                return week;
+            }
+
+            function getCurrentWeekSundayKey() {
+                const week = getCurrentWeekDates();
+                return week[6].dateStr;
+            }
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    const today = getDateString(new Date());
+                    const yesterday = getYesterdayString();
+
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        state = {
+                            ...state,
+                            ...parsed,
+                            isEditing: false
+                        };
+
+                        state.routines = state.routines.map(r => ({
+                            ...r,
+                            icon: resolveIconName(r)
+                        }));
+
+                        if (state.lastActiveDate !== today) {
+                            state.routines = state.routines.map(r => ({ ...r, completed: false }));
+                            state.lastActiveDate = today;
+
+                            if (state.lastCompletedDate !== yesterday && state.lastCompletedDate !== today) {
+                                state.streak = 0;
+                            }
+                            saveState();
+                        }
+                    } else {
+                        state.history[today] = 0;
+                        saveState();
+                    }
+                } catch (e) {
+                    console.error('로컬 데이터 로드 오류:', e);
+                }
+            }
+
+            function saveState() {
+                try {
+                    const today = getDateString(new Date());
+                    const completedCount = state.routines.filter(r => r.completed).length;
+                    state.history[today] = completedCount;
+
+                    const toSave = {
+                        lastActiveDate: state.lastActiveDate,
+                        challengeStartDate: state.challengeStartDate,
+                        streak: state.streak,
+                        lastCompletedDate: state.lastCompletedDate,
+                        routines: state.routines,
+                        history: state.history,
+                        reflections: state.reflections
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+                } catch (e) {
+                    console.error('로컬 데이터 저장 오류:', e);
+                }
+            }
+
+            // 토스트 알림
+            let toastTimer;
+            function showToast(msg, iconName = 'check-circle-2') {
+                clearTimeout(toastTimer);
+                const toastEl = document.getElementById('toast');
+                const iconContainer = document.getElementById('toast-icon');
+                iconContainer.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
+                document.getElementById('toast-message').textContent = msg;
+                refreshIcons();
+
+                toastEl.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                toastEl.classList.add('opacity-100', 'translate-y-0');
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('opacity-100', 'translate-y-0');
+                    toastEl.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                }, 2600);
+            }
+
+            function openConfirmModal(title, desc, onConfirm) {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-desc').textContent = desc;
+                pendingConfirmAction = onConfirm;
+                const modal = document.getElementById('confirm-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function closeConfirmModal() {
+                const modal = document.getElementById('confirm-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                pendingConfirmAction = null;
+            }
+
+            // 루틴 체크 토글
+            function toggleRoutine(id) {
+                if (state.isEditing) return;
+
+                const today = getDateString(new Date());
+                const wasAllCompleted = state.routines.every(r => r.completed);
+
+                state.routines = state.routines.map(r =>
+                    r.id === id ? { ...r, completed: !r.completed } : r
+                );
+
+                const isNowAllCompleted = state.routines.every(r => r.completed);
+
+                if (!wasAllCompleted && isNowAllCompleted) {
+                    if (state.lastCompletedDate !== today) {
+                        state.streak += 1;
+                        state.lastCompletedDate = today;
+                    }
+                    if (typeof confetti === 'function') {
+                        confetti({
+                            particleCount: 65,
+                            spread: 60,
+                            origin: { y: 0.65 },
+                            colors: ['#10b981', '#f59e0b', '#34d399', '#6ee7b7']
+                        });
+                    }
+                    showToast('오늘의 루틴 3가지 모두 완료! 멋진 하루 되세요!', 'sparkles');
+                } else if (wasAllCompleted && !isNowAllCompleted) {
+                    if (state.lastCompletedDate === today && state.streak > 0) {
+                        state.streak -= 1;
+                        state.lastCompletedDate = state.streak > 0 ? getYesterdayString() : null;
+                    }
+                }
+
+                saveState();
+                renderAll();
+            }
+
+            // 루틴 수정 모드 전환
+            function toggleEditMode() {
+                if (state.isEditing) {
+                    const inputs = document.querySelectorAll('.routine-text-input');
+                    const iconBtns = document.querySelectorAll('.routine-icon-btn');
+
+                    for (let input of inputs) {
+                        if (!input.value.trim()) {
+                            showToast('루틴 내용을 입력해 주세요.', 'alert-circle');
+                            return;
+                        }
+                    }
+
+                    state.routines = state.routines.map((r, idx) => ({
+                        ...r,
+                        text: inputs[idx].value.trim(),
+                        icon: iconBtns[idx].dataset.icon
+                    }));
+                    state.isEditing = false;
+                    saveState();
+                    showToast('루틴이 저장되었습니다.', 'check-circle-2');
+                } else {
+                    state.isEditing = true;
+                }
+                renderTodayPanel();
+            }
+
+            // 상단 헤더 & 이번 주 달성률 렌더링
+            function renderHeaderAndWeekly() {
+                document.getElementById('current-date').textContent = formatDisplayDate();
+                document.getElementById('streak-count').textContent = `${state.streak}일째`;
+
+                const weekDates = getCurrentWeekDates();
+                const today = getDateString(new Date());
+                let totalCompletedInWeek = 0;
+                const maxWeeklyTasks = 21;
+
+                const dotsContainer = document.getElementById('weekly-dots');
+                dotsContainer.innerHTML = '';
+
+                weekDates.forEach(dayObj => {
+                    const count = dayObj.dateStr === today
+                        ? state.routines.filter(r => r.completed).length
+                        : (state.history[dayObj.dateStr] || 0);
+                    
+                    totalCompletedInWeek += count;
+
+                    const dot = document.createElement('div');
+                    let bgClass = 'bg-black/20 text-emerald-100/80';
+                    if (count === 3) bgClass = 'bg-amber-300 text-emerald-950 font-bold shadow-sm';
+                    else if (count > 0) bgClass = 'bg-emerald-300/90 text-emerald-950 font-semibold';
+
+                    const ringClass = dayObj.isToday ? 'ring-2 ring-white scale-105' : '';
+                    dot.className = `w-5 h-5 rounded-full text-[10px] flex items-center justify-center transition-all ${bgClass} ${ringClass}`;
+                    dot.textContent = dayObj.label;
+                    dot.title = `${dayObj.dateStr} (${dayObj.label}): ${count}/3 완료`;
+                    dotsContainer.appendChild(dot);
+                });
+
+                const rate = Math.round((totalCompletedInWeek / maxWeeklyTasks) * 100);
+                document.getElementById('weekly-rate-text').textContent = `${rate}% (${totalCompletedInWeek}/${maxWeeklyTasks})`;
+                document.getElementById('weekly-rate-bar').style.width = `${rate}%`;
+
+                const isSunday = new Date().getDay() === 0;
+                const sundayBanner = document.getElementById('sunday-alert-banner');
+                const sundayBadge = document.getElementById('sunday-badge');
+                const currentSundayKey = getCurrentWeekSundayKey();
+                const hasWrittenThisWeek = Boolean(state.reflections[currentSundayKey]);
+
+                if (isSunday && !hasWrittenThisWeek) {
+                    sundayBanner.classList.remove('hidden');
+                    sundayBadge.classList.remove('hidden');
+                } else {
+                    sundayBanner.classList.add('hidden');
+                    sundayBadge.classList.add('hidden');
+                }
+            }
+
+            // 탭 1: 오늘의 루틴 렌더링
+            function renderTodayPanel() {
+                const completedCount = state.routines.filter(r => r.completed).length;
+                const pct = Math.round((completedCount / 3) * 100);
+
+                document.getElementById('progress-text').textContent = `${completedCount} / 3`;
+                document.getElementById('progress-bar').style.width = `${pct}%`;
+
+                const msgEl = document.getElementById('progress-message');
+                if (completedCount === 0) msgEl.textContent = '출근 전, 나를 위한 3가지 약속';
+                else if (completedCount === 1) msgEl.textContent = '첫 번째 약속 완료! 상쾌한 시작이에요.';
+                else if (completedCount === 2) msgEl.textContent = '두 가지 완료! 마지막 하나만 더 챙겨볼까요?';
+                else msgEl.textContent = '완벽해요! 오늘 하루도 힘차게 보내세요.';
+
+                const editBtnText = document.getElementById('edit-btn-text');
+                editBtnText.textContent = state.isEditing ? '수정 완료' : '루틴 문구 수정';
+
+                const listEl = document.getElementById('routine-list');
+                listEl.innerHTML = '';
+
+                state.routines.forEach((routine, idx) => {
+                    const iconName = resolveIconName(routine);
+
+                    if (state.isEditing) {
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center gap-3 p-3.5 rounded-2xl bg-stone-50 dark:bg-slate-800/80 border-2 border-emerald-400/80 dark:border-emerald-700';
+                        row.innerHTML = `
+                            <button type="button" data-icon="${iconName}" title="터치하여 아이콘 변경" class="routine-icon-btn w-11 h-11 flex-shrink-0 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-emerald-600 dark:text-emerald-400 flex flex-col items-center justify-center shadow-sm active:scale-95 transition-transform">
+                                <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                            </button>
+                            <div class="flex-1">
+                                <span class="block text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mb-0.5">루틴 ${idx + 1} (아이콘 터치 시 변경)</span>
+                                <input type="text" value="${routine.text.replace(/"/g, '&quot;')}" maxlength="35" class="routine-text-input w-full bg-transparent text-sm font-semibold text-slate-900 dark:text-white focus:outline-none border-b border-stone-300 dark:border-slate-600 focus:border-emerald-500 pb-0.5" />
+                            </div>
+                        `;
+                        const iconBtn = row.querySelector('.routine-icon-btn');
+                        iconBtn.addEventListener('click', () => {
+                            const curIdx = ICON_OPTIONS.findIndex(o => o.name === iconBtn.dataset.icon);
+                            const next = ICON_OPTIONS[(curIdx + 1) % ICON_OPTIONS.length].name;
+                            iconBtn.dataset.icon = next;
+                            iconBtn.innerHTML = `<i data-lucide="${next}" class="w-5 h-5"></i>`;
+                            refreshIcons();
+                        });
+                        row.querySelector('.routine-text-input').addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter') toggleEditMode();
+                        });
+                        listEl.appendChild(row);
+                    } else {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.setAttribute('aria-pressed', routine.completed);
+                        btn.className = `group w-full text-left flex items-center justify-between p-4 rounded-2xl border transition-all duration-200 active:scale-[0.985] ${
+                            routine.completed
+                                ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-300/90 dark:border-emerald-800/80'
+                                : 'bg-white dark:bg-slate-800/35 border-stone-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-800 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.05)]'
+                        }`;
+
+                        btn.innerHTML = `
+                            <div class="flex items-center gap-3.5 pr-3">
+                                <span class="w-11 h-11 flex-shrink-0 rounded-xl flex items-center justify-center transition-all ${
+                                    routine.completed
+                                        ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                                        : 'bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
+                                }">
+                                    <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                                </span>
+                                <span class="text-sm sm:text-[15px] font-semibold leading-snug transition-colors ${
+                                    routine.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'
+                                }">
+                                    ${routine.text}
+                                </span>
+                            </div>
+                            <div class="w-7 h-7 flex-shrink-0 rounded-full flex items-center justify-center border-2 transition-all ${
+                                routine.completed
+                                    ? 'bg-emerald-500 border-emerald-500 text-white animate-pop'
+                                    : 'border-stone-300 dark:border-slate-600 group-hover:border-emerald-400'
+                            }">
+                                <i data-lucide="check" class="w-4 h-4 stroke-[3] ${routine.completed ? 'opacity-100' : 'opacity-0'}"></i>
+                            </div>
+                        `;
+                        btn.addEventListener('click', () => toggleRoutine(routine.id));
+                        listEl.appendChild(btn);
+                    }
+                });
+                refreshIcons();
+            }
+
+            // 탭 2: 66일 습관 달력 렌더링 (7열 주간 그리드)
+            function render66Calendar() {
+                const grid = document.getElementById('grid-66');
+                grid.innerHTML = '';
+
+                const startDate = parseDateString(state.challengeStartDate);
+                const todayStr = getDateString(new Date());
+                const todayDate = parseDateString(todayStr);
+
+                const diffDays = Math.floor((todayDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+                const currentDayNum = Math.min(Math.max(diffDays, 1), 66);
+                document.getElementById('challenge-day-badge').textContent = `${currentDayNum}일차 / 66일`;
+
+                for (let i = 0; i < 66; i++) {
+                    const cellDate = new Date(startDate);
+                    cellDate.setDate(startDate.getDate() + i);
+                    const cellDateStr = getDateString(cellDate);
+                    const dayNumber = i + 1;
+
+                    const count = cellDateStr === todayStr
+                        ? state.routines.filter(r => r.completed).length
+                        : (state.history[cellDateStr] || 0);
+
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+
+                    let colorClass = 'bg-stone-100 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500';
+                    if (count === 1) colorClass = 'bg-emerald-200/90 dark:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200 font-semibold';
+                    else if (count === 2) colorClass = 'bg-emerald-400 dark:bg-emerald-700 text-white font-bold';
+                    else if (count >= 3) colorClass = 'bg-emerald-600 dark:bg-emerald-500 text-white font-bold shadow-sm';
+
+                    const isTodayCell = cellDateStr === todayStr;
+                    const borderClass = isTodayCell ? 'ring-2 ring-amber-400 dark:ring-amber-300 ring-offset-1 dark:ring-offset-slate-900' : '';
+
+                    cell.className = `aspect-square rounded-xl text-xs tabular-nums flex items-center justify-center transition-all active:scale-95 ${colorClass} ${borderClass}`;
+                    cell.textContent = dayNumber;
+
+                    cell.addEventListener('click', () => {
+                        const infoEl = document.getElementById('calendar-selected-info');
+                        const formatted = `${cellDate.getMonth() + 1}월 ${cellDate.getDate()}일`;
+                        infoEl.textContent = `Day ${dayNumber} (${formatted}) · 루틴 ${count}/3 완료`;
+                    });
+
+                    grid.appendChild(cell);
+                }
+
+                // 70칸(7x10) 중 남은 4칸은 완주 목표 뱃지로 채워 그리드 균형 유지
+                const goalBanner = document.createElement('div');
+                goalBanner.className = 'col-span-4 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 flex items-center justify-center gap-1.5 text-[11px] font-bold text-amber-800 dark:text-amber-300 px-2';
+                goalBanner.innerHTML = `<i data-lucide="award" class="w-3.5 h-3.5 text-amber-500"></i><span>66일 습관 완성!</span>`;
+                grid.appendChild(goalBanner);
+                refreshIcons();
+            }
+
+            // 탭 3: 일요일 주간 회고 렌더링 (Empty State 디자인 포함)
+            function renderSundayPanel() {
+                const sundayKey = getCurrentWeekSundayKey();
+                document.getElementById('reflection-week-label').textContent = `${sundayKey} 주간`;
+
+                const existing = state.reflections[sundayKey];
+                document.getElementById('q1-input').value = existing ? existing.q1 : '';
+                document.getElementById('q2-input').value = existing ? existing.q2 : '';
+                document.getElementById('q3-input').value = existing ? existing.q3 : '';
+
+                const keys = Object.keys(state.reflections).sort().reverse();
+                const pastList = document.getElementById('past-reflections-list');
+                pastList.innerHTML = '';
+
+                if (keys.length > 0) {
+                    keys.forEach(k => {
+                        const item = state.reflections[k];
+                        const card = document.createElement('div');
+                        card.className = 'p-3.5 rounded-2xl bg-stone-50/90 dark:bg-slate-800/50 border border-stone-200/70 dark:border-slate-700/70 text-xs space-y-1.5';
+                        card.innerHTML = `
+                            <div class="flex justify-between items-center text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                                <span>${k} 주간 회고</span>
+                            </div>
+                            ${item.q1 ? `<p class="text-slate-700 dark:text-slate-200 leading-relaxed"><strong class="text-slate-500 font-semibold">뿌듯함:</strong> ${escapeHtml(item.q1)}</p>` : ''}
+                            ${item.q2 ? `<p class="text-slate-700 dark:text-slate-200 leading-relaxed"><strong class="text-slate-500 font-semibold">다음주:</strong> ${escapeHtml(item.q2)}</p>` : ''}
+                            ${item.q3 ? `<p class="text-amber-700 dark:text-amber-300 font-semibold pt-0.5">“${escapeHtml(item.q3)}”</p>` : ''}
+                        `;
+                        pastList.appendChild(card);
+                    });
+                } else {
+                    const emptyBox = document.createElement('div');
+                    emptyBox.className = 'p-4 rounded-2xl bg-stone-50/70 dark:bg-slate-800/30 border border-dashed border-stone-200 dark:border-slate-700/80 text-center';
+                    emptyBox.innerHTML = `
+                        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">아직 저장된 주간 회고가 없어요.</p>
+                        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">위 질문을 작성해 첫 번째 기록을 남겨보세요!</p>
+                    `;
+                    pastList.appendChild(emptyBox);
+                }
+            }
+
+            function escapeHtml(str) {
+                return str.replace(/[&<>"']/g, m => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+            }
+
+            // 탭 전환 핸들러 (세그먼트 컨트롤 스타일)
+            function switchTab(tabName) {
+                state.activeTab = tabName;
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    const isTarget = btn.dataset.tab === tabName;
+                    if (isTarget) {
+                        btn.className = 'tab-btn relative flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-bold rounded-xl bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-sm transition-all';
+                    } else {
+                        btn.className = 'tab-btn relative flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-semibold rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+                    }
+                });
+
+                document.querySelectorAll('.tab-panel').forEach(panel => {
+                    panel.classList.add('hidden');
+                });
+                document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+
+                if (tabName === 'calendar') render66Calendar();
+                if (tabName === 'sunday') renderSundayPanel();
+                refreshIcons();
+            }
+
+            function renderAll() {
+                renderHeaderAndWeekly();
+                renderTodayPanel();
+                if (state.activeTab === 'calendar') render66Calendar();
+                if (state.activeTab === 'sunday') renderSundayPanel();
+                refreshIcons();
+            }
+
+            // 이벤트 바인딩
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            document.getElementById('go-sunday-btn').addEventListener('click', () => {
+                switchTab('sunday');
+            });
+
+            document.getElementById('edit-mode-btn').addEventListener('click', toggleEditMode);
+
+            document.getElementById('reset-today-btn').addEventListener('click', () => {
+                if (state.isEditing) {
+                    showToast('먼저 루틴 수정을 완료해 주세요.', 'info');
+                    return;
+                }
+                if (!state.routines.some(r => r.completed)) {
+                    showToast('이미 오늘 체크가 모두 비어있습니다.', 'info');
+                    return;
+                }
+                openConfirmModal(
+                    '오늘 체크를 초기화할까요?',
+                    '오늘 완료한 3가지 루틴의 체크가 모두 해제됩니다.',
+                    () => {
+                        const today = getDateString(new Date());
+                        const wasAll = state.routines.every(r => r.completed);
+                        state.routines = state.routines.map(r => ({ ...r, completed: false }));
+                        if (wasAll && state.lastCompletedDate === today && state.streak > 0) {
+                            state.streak -= 1;
+                            state.lastCompletedDate = state.streak > 0 ? getYesterdayString() : null;
+                        }
+                        saveState();
+                        renderAll();
+                        showToast('오늘의 체크가 초기화되었습니다.', 'rotate-ccw');
+                    }
+                );
+            });
+
+            document.getElementById('reset-66-btn').addEventListener('click', () => {
+                openConfirmModal(
+                    '66일 달력을 1일차부터 다시 시작할까요?',
+                    '오늘을 새로운 1일차로 설정합니다. (오늘 체크 상태는 유지됩니다)',
+                    () => {
+                        state.challengeStartDate = getDateString(new Date());
+                        saveState();
+                        render66Calendar();
+                        showToast('오늘부터 새로운 66일 챌린지가 시작됩니다!', 'sprout');
+                    }
+                );
+            });
+
+            document.getElementById('reflection-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const q1 = document.getElementById('q1-input').value.trim();
+                const q2 = document.getElementById('q2-input').value.trim();
+                const q3 = document.getElementById('q3-input').value.trim();
+
+                if (!q1 && !q2 && !q3) {
+                    showToast('최소 한 가지 질문에 답을 적어주세요.', 'pen-line');
+                    return;
+                }
+
+                const sundayKey = getCurrentWeekSundayKey();
+                state.reflections[sundayKey] = {
+                    q1,
+                    q2,
+                    q3,
+                    savedAt: new Date().toISOString()
+                };
+                saveState();
+                renderAll();
+                showToast('이번 주 회고가 소중히 저장되었습니다.', 'bookmark-check');
+            });
+
+            document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+            document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+                if (typeof pendingConfirmAction === 'function') {
+                    pendingConfirmAction();
+                }
+                closeConfirmModal();
+            });
+            document.getElementById('confirm-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'confirm-modal') closeConfirmModal();
+            });
+
+            // 초기화 실행
+            loadState();
+            renderAll();
+        })();
+    </script>
+</body>
+</html>
